@@ -31,6 +31,8 @@ The full profile table is in [reports/segment_profiles.csv](reports/segment_prof
   A model fitted on January-March and applied to April-June passes all checks: shares and medians stay within the range of the training months and agree with a refit (ARI 0.85-0.96).
 - **A data quirk:** payments of type *Flex Fare* (25.6% of trips) have no `passenger_count`, and four other columns are missing in the same share of trips.
   Their tips are almost never recorded (mean tip $0.43 against $4.23 for card payments), so tips are used only to describe segments, never as a feature.
+- **Anomalies are recording errors.** GMM, isolation forest and robust Mahalanobis find injected anomalies well (AUC 0.94-0.98), and the highest-ranked real trips are impossible combinations,
+  for example a distance of 0.01 miles with a fare of $100, or a fare of $0.01 for several miles. LOF and a one-class SVM did not work with the settings used.
 
 | Density of trips in the clustering space | Distance has a second peak |
 |---|---|
@@ -58,6 +60,7 @@ The full profile table is in [reports/segment_profiles.csv](reports/segment_prof
 | [03_cluster_profiles](notebooks/03_cluster_profiles.ipynb) | What the clusters mean: profiles, zones, hours, agreement between variants |
 | [04_gmm_dbscan_base](notebooks/04_gmm_dbscan_base.ipynb) | GMM and DBSCAN on duration and speed, comparison with K-Means |
 | [05_final_segmentation_model](notebooks/05_final_segmentation_model.ipynb) | Check in time, final model, names and profiles, saving the model |
+| [06_anomaly_detection](notebooks/06_anomaly_detection.ipynb) | Five anomaly detectors compared on injected anomalies, agreement between them, the most suspicious trips |
 
 Every notebook ends with its conclusions.
 
@@ -100,7 +103,7 @@ Rows with a missing or negative duration or speed cannot be scaled: `predict_seg
 │   ├── raw/
 │   └── processed/        # cross-validation results, samples
 ├── models/               # the saved segmentation model
-├── notebooks/            # 01-05, see above
+├── notebooks/            # 01-06, see above
 ├── reports/
 │   ├── figures/          # plots saved by the notebooks
 │   └── segment_profiles.csv
@@ -112,6 +115,7 @@ Rows with a missing or negative duration or speed cannot be scaled: `predict_seg
 │   ├── features.py       # features and preprocessing
 │   ├── clustering.py     # K-Means, GMM, cross-validation, metrics
 │   ├── segmentation.py   # the final model: fit, predict, save, load
+│   ├── anomaly.py        # features, detectors and evaluation for anomaly detection
 │   └── plotting.py
 ├── requirements.txt
 └── README.md
@@ -128,5 +132,4 @@ Rows with a missing or negative duration or speed cannot be scaled: `predict_seg
 
 ## Next steps
 
-- Anomaly detection on the same data.
 - A static web page with a demo, upload of user data and a map of taxi zones.
