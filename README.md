@@ -6,6 +6,15 @@ It asks whether taxi trips fall into natural groups and, since they turn out not
 
 ![Final segments](reports/figures/41_final_segments.png)
 
+## Live demo
+
+**[nyc-yellow-taxi-web.vercel.app](https://nyc-yellow-taxi-web.vercel.app/)** is a static website built on the final model (source in [web/](web/)):
+
+- a map of the taxi zones with a switcher: trip type, trips starting and ending in a zone (with an hour slider and a play button), shares of the three types, airport trips, average fare and duration;
+- a click on a zone shows its trip types and trips by hour of the day;
+- a ride checker: type a distance and a duration and see which type the ride is;
+- upload of your own CSV file (TLC column names). It is processed in the browser, nothing is sent anywhere.
+
 ## Result
 
 K-Means with k = 3 on two features: trip duration and average speed.
@@ -109,7 +118,10 @@ Rows with a missing or negative duration or speed cannot be scaled: `predict_seg
 │   └── segment_profiles.csv
 ├── scripts/
 │   ├── download_tlc.py   # helper that downloads the TLC files
+│   ├── prepare_zones.py  # simplifies the taxi zone borders (GeoJSON) for the website
+│   ├── build_site_data.py # makes the data files of the website from the TLC files and the model
 │   └── run_clustering.py # placeholder, not used
+├── web/                  # the static website (HTML, CSS, JavaScript modules, data/), see web/README.md
 ├── src/
 │   ├── data.py           # loading, cleaning, zone names
 │   ├── features.py       # features and preprocessing
@@ -130,6 +142,19 @@ Rows with a missing or negative duration or speed cannot be scaled: `predict_seg
 - Airport trips are not a separate segment: 29.5% of the long segment touches an airport.
 - Segment names describe the typical trip and are an interpretation of the profiles.
 
-## Next steps
+## The website
 
-- A static web page with a demo, upload of user data and a map of taxi zones.
+It is plain HTML, CSS and JavaScript with no build step. The model is ported to JavaScript (clip, `log1p`, robust scaling, nearest center) and gives the same segments as the Python model on a test sample of 5,004 trips.
+The map uses the free OpenFreeMap basemap and taxi zone borders from NYC Open Data, so no keys or subscriptions are needed.
+
+Run it locally:
+
+```bash
+cd web
+python -m http.server 8000
+```
+
+Then open http://localhost:8000. To deploy on Vercel, import the repository, set **Root Directory** to `web` and keep the preset on **Other**.
+The data files in `web/data/` are rebuilt with `scripts/prepare_zones.py` and `scripts/build_site_data.py` (details in [web/README.md](web/README.md)).
+
+Limits of the demo: only yellow taxi trips, trips are counted in the zone where they start (and end), the three types are slices of a continuous distribution, and the type names are an interpretation.
