@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cab Types: New York yellow taxi rides in three types</title>
+  <meta name="description" content="New York yellow taxi rides sorted into three types by duration and speed. Explore the map, check a ride, or try your own data.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Cab Types</a>
+      <nav aria-label="Main">
+        <a href="#types">Ride types</a>
+        <a href="#map">Map</a>
+        <a href="#try">Try it</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">New York yellow taxis</p>
+          <h1>Every cab ride is one of three types</h1>
+          <p class="lead">
+            We looked at <b id="heroTrips">21 million</b> yellow taxi rides from January to June 2026 and sorted them by how long they take
+            and how fast they go. See where each type happens, check a ride of your own, or bring your own data.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#map">Explore the map</a>
+            <a class="button" href="#try">Try your own data</a>
+          </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 420 330" role="img" aria-label="Three rides: short, slow and long">
+          <rect x="6" y="6" width="408" height="318" rx="30" fill="#FFF3C2"/>
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <path d="M60 90 H150" stroke="#F2A900" stroke-width="8" fill="none"/>
+            <circle cx="60" cy="90" r="11" fill="#fff" stroke="#F2A900" stroke-width="5"/>
+            <circle cx="150" cy="90" r="11" fill="#F2A900"/>
+            <path d="M60 170 q35 -26 70 0 t70 0 t70 0 t70 0" stroke="#3B6EA8" stroke-width="8" fill="none"/>
+            <circle cx="60" cy="170" r="11" fill="#fff" stroke="#3B6EA8" stroke-width="5"/>
+            <circle cx="340" cy="170" r="11" fill="#3B6EA8"/>
+            <path d="M60 250 H325" stroke="#7A3FA0" stroke-width="8" stroke-dasharray="2 18" fill="none"/>
+            <circle cx="60" cy="250" r="11" fill="#fff" stroke="#7A3FA0" stroke-width="5"/>
+            <path d="M364 250 L336 233 V267 Z" fill="#7A3FA0" stroke="#7A3FA0" stroke-width="3"/>
+          </g>
+          <g font-family="system-ui, sans-serif" font-size="15" fill="#201B0E">
+            <text x="60" y="62">Short</text>
+            <text x="60" y="142">Slow</text>
+            <text x="60" y="222">Long</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section id="types" class="section">
+      <div class="wrap">
+        <h2>The three types of rides</h2>
+        <p class="section-lead">Every ride is sorted by two numbers: how long it takes and how fast it goes. The shares describe the data that is shown on the map right now.</p>
+        <div id="cards" class="cards"></div>
+      </div>
+    </section>
+
+    <section id="map" class="section tint">
+      <div class="wrap">
+        <h2>Where the rides start and end</h2>
+        <p class="section-lead">Each area is a taxi zone. Choose what to show, hover a zone for a quick look, click it for details.</p>
+
+        <div id="loadError" class="note warn" hidden></div>
+
+        <div class="map-toolbar">
+          <div class="map-choices">
+            <span class="label">Show on the map</span>
+            <div id="modeButtons" class="pills" role="group" aria-label="What to show on the map"></div>
+          </div>
+        </div>
+        <div id="hourControl" class="hour-bar" hidden>
+          <button id="playButton" type="button" class="play" aria-label="Play the day hour by hour">&#9654;</button>
+          <div class="hour-slider">
+            <span class="label">Hour of the day: <b id="hourLabel">All day</b></span>
+            <input id="hourRange" type="range" min="0" max="23" step="1" value="0" aria-label="Hour of the day">
+            <div class="hour-ticks" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>
+          </div>
+          <button id="allDayButton" type="button" class="pill small" aria-pressed="true">All day</button>
+        </div>
+        <p id="dataBadge" class="badge"></p>
+
+        <div class="map-layout">
+          <div id="mapWrap" class="map-wrap">
+            <div id="mapCanvas" class="map-canvas"></div>
+            <div id="legend" class="legend"></div>
+            <div id="tooltip" class="tooltip" hidden></div>
+          </div>
+          <aside id="zonePanel" class="panel" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="try" class="section">
+      <div class="wrap two">
+        <div class="box">
+          <h2>Check a ride</h2>
+          <p class="muted">Type the distance and the time of a ride and see which type it is.</p>
+          <form id="calcForm" class="calc">
+            <label>Distance, miles <input id="calcDistance" type="number" min="0" step="0.1" value="1.9" required></label>
+            <label>Duration, minutes <input id="calcDuration" type="number" min="0" step="0.5" value="18" required></label>
+            <button class="button primary" type="submit">Which type is it?</button>
+          </form>
+          <div class="presets">
+            <span class="muted">Try:</span>
+            <button type="button" class="pill small" data-preset data-distance="0.8" data-duration="7">A short hop</button>
+            <button type="button" class="pill small" data-preset data-distance="1.9" data-duration="18">Crosstown in traffic</button>
+            <button type="button" class="pill small" data-preset data-distance="17.5" data-duration="45">Ride to the airport</button>
+          </div>
+          <div id="calcResult" class="calc-result"></div>
+        </div>
+
+        <div class="box">
+          <h2>Use your own data</h2>
+          <p class="muted">Upload a CSV file of yellow taxi rides. It is read in your browser, nothing is sent anywhere. The map above will show your data.</p>
+          <label id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" accept=".csv,text/csv">
+            <strong>Drop a CSV file here</strong>
+            <span>or click to choose one</span>
+          </label>
+          <button id="exampleButton" type="button" class="button">Use an example file (5,000 rides)</button>
+          <details class="columns">
+            <summary>Which columns are needed?</summary>
+            <p><code>tpep_pickup_datetime</code>, <code>tpep_dropoff_datetime</code>, <code>trip_distance</code> and <code>PULocationID</code>.
+              Optional: <code>DOLocationID</code> (for airport rides) and <code>fare_amount</code>. Dates look like <code>2026-01-31 18:05:00</code>.
+              These are the column names of the official TLC yellow taxi files.</p>
+          </details>
+          <p id="uploadStatus" class="status" aria-live="polite"></p>
+          <div id="uploadSummary" class="upload-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section tint">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><b>Describe every ride</b> by two numbers: how many minutes it took and how fast it went on average.</li>
+          <li><b>Group similar rides.</b> A clustering method (K-Means) finds three groups. The groups were checked on months the model had not seen.</li>
+          <li><b>Show them on a map.</b> Each ride is counted in the zone where it started. With your own file the same steps run in your browser.</li>
+        </ol>
+
+        <h2>Good to know</h2>
+        <ul class="limits">
+          <li>Only <b>yellow taxi</b> rides. Green taxis and app-based services drive differently and are not covered.</li>
+          <li>The model was trained on <span id="modelTrainedOn"></span>. Other seasons and years were not checked.</li>
+          <li>The three types are slices of a continuous range of rides, not sharply separated groups. The boundary between short and slow rides moves a little from month to month.</li>
+          <li>The names of the types describe a typical ride of each type and are our interpretation.</li>
+        </ul>
+        <p>The project, the analysis and the code are on <a href="https://github.com/VoGnNk/NYC-yellow-taxi">GitHub</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>&copy; <span id="year"></span> Cab Types. A learning project.</p>
+      <p class="muted">Trip data: NYC Taxi &amp; Limousine Commission. Taxi zones: NYC Open Data. Map: &copy; OpenStreetMap contributors, basemap by OpenFreeMap, drawn with MapLibre.</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
