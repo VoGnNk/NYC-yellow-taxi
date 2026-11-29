@@ -147,14 +147,6 @@ Rows with a missing or negative duration or speed cannot be scaled: `predict_seg
 It is plain HTML, CSS and JavaScript with no build step. The model is ported to JavaScript (clip, `log1p`, robust scaling, nearest center) and gives the same segments as the Python model on a test sample of 5,004 trips.
 The map uses the free OpenFreeMap basemap and taxi zone borders from NYC Open Data, so no keys or subscriptions are needed.
 
-Run it locally:
-
-```bash
-cd web
-python -m http.server 8000
-```
-
-Then open http://localhost:8000. To deploy on Vercel, import the repository, set **Root Directory** to `web` and keep the preset on **Other**.
-The data files in `web/data/` are rebuilt with `scripts/prepare_zones.py` and `scripts/build_site_data.py` (details in [web/README.md](web/README.md)).
+Open it here: **[nyc-yellow-taxi-web.vercel.app](https://nyc-yellow-taxi-web.vercel.app/)**. The data files in `web/data/` are made by `scripts/prepare_zones.py` and `scripts/build_site_data.py` (details in [web/README.md](web/README.md)).
 
 Limits of the demo: only yellow taxi trips, trips are counted in the zone where they start (and end), the three types are slices of a continuous distribution, and the type names are an interpretation.
